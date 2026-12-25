@@ -66,6 +66,17 @@ button { border: 0; padding: 0; background: none; cursor: pointer; touch-action:
 button:disabled { cursor: default; opacity: .45; }
 a { color: var(--faro); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--faro); outline-offset: 2px; }
+::selection { background: rgba(255, 184, 77, .85); color: #2a1504; }
+/* Barras de desplazamiento finas y cálidas en hoja y bandeja */
+.hoja, .bandeja-rollo { scrollbar-width: thin; scrollbar-color: rgba(255, 184, 77, .45) transparent; }
+.hoja::-webkit-scrollbar, .bandeja-rollo::-webkit-scrollbar { width: 6px; }
+.hoja::-webkit-scrollbar-thumb, .bandeja-rollo::-webkit-scrollbar-thumb { background: rgba(255, 184, 77, .45); border-radius: 3px; }
+.hoja::-webkit-scrollbar-track, .bandeja-rollo::-webkit-scrollbar-track { background: transparent; }
+/* Micro-interacciones al tocar palabras del índice e historial */
+.palabra { transition: color .18s linear, transform .18s linear; }
+.palabra:active { color: var(--faro); transform: translateX(3px); }
+.chip { transition: transform .16s linear, border-color .16s linear; }
+.chip:active { transform: scale(.96); border-color: rgba(255, 184, 77, .5); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .ico.chico { width: 18px; height: 18px; }
@@ -90,6 +101,24 @@ a { color: var(--faro); text-underline-offset: 3px; }
 .fondo[data-vista="ajustes"] .coral { transform: translate(18vmax, -6vmax); }
 .fondo[data-sonando="si"] .viva { opacity: 1; }
 .grano { position: absolute; inset: 0; opacity: .07; background-image: var(--grano, none); background-size: 128px 128px; }
+/* Estrellas fijas: solo pintura, ningún fotograma en reposo. */
+.estrellas { position: absolute; inset: 0; opacity: .5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 14%, rgba(255,255,255,.95), transparent),
+    radial-gradient(1px 1px at 24% 7%, rgba(255,255,255,.8), transparent),
+    radial-gradient(2px 2px at 38% 18%, rgba(255,226,178,.9), transparent),
+    radial-gradient(1px 1px at 52% 10%, rgba(255,255,255,.75), transparent),
+    radial-gradient(1.5px 1.5px at 64% 22%, rgba(190,206,255,.9), transparent),
+    radial-gradient(1px 1px at 74% 6%, rgba(255,255,255,.85), transparent),
+    radial-gradient(2px 2px at 85% 16%, rgba(255,255,255,.9), transparent),
+    radial-gradient(1px 1px at 93% 28%, rgba(255,226,178,.8), transparent),
+    radial-gradient(1px 1px at 8% 32%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.5px 1.5px at 44% 30%, rgba(255,255,255,.8), transparent),
+    radial-gradient(1px 1px at 70% 34%, rgba(190,206,255,.75), transparent),
+    radial-gradient(1px 1px at 30% 42%, rgba(255,255,255,.6), transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 92%);
+}
 
 /* =========================================================
    3. CABECERA DE CRISTAL
@@ -160,10 +189,23 @@ main {
 .cc0[aria-checked="true"] .riel::before { opacity: 1; }
 .cc0[aria-checked="true"] .riel::after { transform: translateX(14px); }
 
-.escena-faro { display: block; width: 100%; height: auto; margin-top: 8px; }
-.haz { transform-origin: 292px 52px; animation: barrer 5s ease-in-out 3; }
-@keyframes barrer { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 70% { transform: rotate(8deg); } }
+/* Hero: el puerto de noche hecho a medida (assets/fondo-puerto.jpg).
+   En teléfono el recorte se ancla a la derecha para que el faro siempre se vea. */
+.hero-arte { position: relative; height: clamp(176px, 46vw, 236px); margin-top: 4px; margin-bottom: 20px; border-radius: var(--radio-32); overflow: hidden; isolation: isolate; background: #0b1230; border: 1px solid rgba(214, 224, 255, .18); box-shadow: var(--sombra-2), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.hero-arte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; transform: scale(1.06); animation: hero-deriva 18s ease-in-out infinite alternate; }
+.hero-arte::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 28, 0) 46%, rgba(6, 10, 28, .36) 82%, var(--noche-900) 100%),
+              linear-gradient(90deg, rgba(255, 184, 77, .07), transparent 48%); }
+@keyframes hero-deriva { from { transform: scale(1.06) translateX(0); } to { transform: scale(1.13) translateX(-1.4%); } }
+/* Realce de la cabecera de cristal */
+.cabecera { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 14px 36px rgba(2, 4, 16, .48); }
+.lema-sub { max-width: 34ch; }
 .lema { margin-top: 8px; font-size: var(--t-40); line-height: 1.05; font-weight: 750; letter-spacing: -.025em; text-wrap: balance; }
+/* Degradado vivo del titular; con respaldo sólido si no hay soporte. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lema { background: linear-gradient(100deg, #ffffff 5%, var(--faro) 38%, var(--mar) 72%, #ffffff 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lema-brillo 8s ease-in-out infinite alternate; }
+}
+@keyframes lema-brillo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .lema-sub { margin-top: 12px; color: var(--tinta-2); }
 .rotulo-fila { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 24px; }
 .rotulo-fila h2 { font-size: var(--t-16); font-weight: 600; color: var(--tinta-2); }
@@ -189,12 +231,16 @@ main {
 .lista.espera { opacity: .35; }
 .tarjeta {
   padding: 12px; border-radius: var(--radio-24); border: 1px solid var(--linea);
-  background: linear-gradient(170deg, rgba(150, 174, 255, .15), rgba(110, 134, 220, .06));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--sombra-1);
+  background: linear-gradient(165deg, rgba(176, 196, 255, .14), rgba(110, 134, 220, .05)), rgba(10, 16, 40, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .11), var(--sombra-1);
+  transition: border-color .3s linear, box-shadow .3s linear;
   content-visibility: auto; contain-intrinsic-size: auto 178px;
 }
 .tarjeta::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(170deg, rgba(255, 184, 77, .2), rgba(255, 184, 77, .03) 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 184, 77, .6); transition: opacity .3s linear; }
 .tarjeta[data-audio="sonando"]::before, .tarjeta[data-audio="cargando"]::before, .tarjeta[data-audio="pausado"]::before { opacity: 1; }
+/* Al sonar, la tarjeta se enciende: borde ámbar y halo suave. */
+.tarjeta[data-audio="sonando"], .tarjeta[data-audio="cargando"], .tarjeta[data-audio="pausado"] { border-color: rgba(255, 184, 77, .45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 28px rgba(255, 158, 44, .12), var(--sombra-1); }
+.tarjeta[data-audio="sonando"] .onda { box-shadow: inset 0 0 0 1px rgba(255, 184, 77, .35), 0 4px 16px rgba(255, 158, 44, .14); }
 .tarjeta.origen { visibility: hidden; }
 .tarjeta-cab { display: flex; align-items: center; gap: 12px; }
 .tarjeta-txt { flex: 1; min-width: 0; }
@@ -207,7 +253,7 @@ main {
 .autor { color: var(--tinta-2); font-size: var(--t-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Botón de play: cuatro estados superpuestos que se cruzan */
-.play { flex: 0 0 56px; width: 56px; height: 56px; z-index: 1; border-radius: 50%; background: var(--faro); color: var(--sobre-faro); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.play { flex: 0 0 56px; width: 56px; height: 56px; z-index: 1; border-radius: 50%; background: linear-gradient(180deg, #ffc46b, var(--faro) 55%, #ff9e2c); color: var(--sobre-faro); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 18px rgba(255, 158, 44, .25); }
 .play > .ico, .play > .giro { position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -13px; width: 26px; height: 26px; opacity: 0; transform: scale(.4); transition: transform var(--d-vivo) var(--r-vivo), opacity .14s linear; }
 .play > .giro { animation-play-state: paused; }
 [data-audio="parado"] .i-play, [data-audio="pausado"] .i-play, [data-audio="sonando"] .i-pausa, [data-audio="error"] .i-repetir { opacity: 1; transform: none; }
@@ -273,7 +319,7 @@ main {
 }
 .btn:active:not(:disabled), .play:active, .agregar:active, .redondo:active { transform: scale(.94); }
 .play, .agregar, .redondo { transition: transform var(--d-vivo) var(--r-vivo); }
-.btn.lleno { background: var(--faro); color: var(--sobre-faro); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.btn.lleno { background: linear-gradient(180deg, #ffc46b, var(--faro) 55%, #ff9e2c); color: var(--sobre-faro); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 22px rgba(255, 158, 44, .22); }
 .btn.ancho { width: 100%; }
 .panel { margin-bottom: 12px; padding: 20px 16px; border-radius: var(--radio-24); border: 1px solid var(--linea); background: linear-gradient(170deg, rgba(150, 174, 255, .13), rgba(110, 134, 220, .05)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--sombra-1); }
 .panel h2 { margin-bottom: 12px; font-size: var(--t-20); font-weight: 750; }
@@ -354,6 +400,9 @@ pre { margin: 0; padding: 0 16px 16px; white-space: pre-wrap; overflow-wrap: any
 .nav .pastilla { left: 12px; top: 4px; width: calc((100% - 24px) / 3); height: 56px; border-radius: var(--radio-24); }
 .nav button { height: 56px; border-radius: var(--radio-24); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--t-12); font-weight: 600; color: var(--tinta-2); transition: color .2s linear; }
 .nav button.activa { color: var(--faro); }
+.nav button.activa .ico { filter: drop-shadow(0 0 7px rgba(255, 184, 77, .55)); }
+/* Velo inferior: el contenido que pasa bajo la nav se desvanece con elegancia. */
+.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 28, .55) 55%, rgba(6, 10, 28, .88) 100%); }
 .contador { position: absolute; left: calc(50% + 6px); top: 3px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brasa); color: #2b0b05; font-weight: 750; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* =========================================================
@@ -365,7 +414,7 @@ pre { margin: 0; padding: 0 16px 16px; white-space: pre-wrap; overflow-wrap: any
   max-height: calc(100vh - 48px); max-height: calc(100svh - 48px - var(--seguro-a));
   overflow-y: auto; overscroll-behavior: contain; outline: none;
   padding: 0 20px calc(24px + var(--seguro-b)); border-radius: var(--radio-32) var(--radio-32) 0 0;
-  background: linear-gradient(180deg, #212d62, #121a42 45%, #0c1233);
+  background: radial-gradient(120% 60% at 15% 0%, rgba(255, 184, 77, .13), transparent 55%), radial-gradient(100% 50% at 85% 0%, rgba(110, 162, 255, .10), transparent 50%), linear-gradient(180deg, #212d62, #121a42 45%, #0c1233);
   border-top: 1px solid rgba(214, 224, 255, .3); box-shadow: var(--sombra-3);
   transform: translateY(103%); visibility: hidden;
   transition: transform var(--d-suave) var(--r-suave), visibility var(--d-suave);
@@ -474,6 +523,7 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
 
 <div class="fondo" id="fondo" data-vista="buscar" aria-hidden="true">
   <span class="mancha ambar"></span><span class="mancha azul"></span><span class="mancha coral"></span><span class="mancha viva"></span>
+  <span class="estrellas"></span>
   <span class="grano"></span>
 </div>
 
@@ -528,19 +578,9 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
 
     <!-- Inicio -->
     <div id="zona-inicio">
-      <svg class="escena-faro" viewBox="0 0 360 150" aria-hidden="true">
-        <defs>
-          <linearGradient id="g-haz" x1="1" x2="0"><stop offset="0" stop-color="#ffd48a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></linearGradient>
-          <linearGradient id="g-mar" x1="0" x2="1"><stop offset="0" stop-color="#6ea2ff" stop-opacity="0"/><stop offset=".6" stop-color="#6ea2ff"/><stop offset="1" stop-color="#ffb84d"/></linearGradient>
-        </defs>
-        <polygon class="haz" points="292,52 -10,8 -10,104" fill="url(#g-haz)"/>
-        <path d="M250 128c10-14 24-18 44-18s36 6 48 18z" fill="#1f2b60"/>
-        <path d="M280 112l6-52h12l6 52z" fill="#e9edff"/>
-        <path d="M284.500 73h15l1.500 13h-18z" fill="#ff7a66"/>
-        <rect x="285" y="45" width="14" height="14" rx="2" fill="#ffd48a"/>
-        <path d="M282 45l10-9 10 9z" fill="#ff7a66"/>
-        <path d="M0 128h360M40 137h220M110 146h120" stroke="url(#g-mar)" stroke-width="2" stroke-linecap="round" fill="none"/>
-      </svg>
+      <div class="hero-arte" aria-hidden="true">
+        <img src="assets/fondo-puerto.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
+      </div>
       <p class="lema">¿Qué suena en tu juego?</p>
       <p class="lema-sub">Busca en Freesound, escucha y guarda en la bandeja lo que te sirva.</p>
 
