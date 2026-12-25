@@ -19,6 +19,10 @@
 <meta name="theme-color" content="#060a1c">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Faro Sonoro: busca, escucha y guarda sonidos de Freesound para tu juego, desde el teléfono.">
+<meta property="og:title" content="Faro Sonoro">
+<meta property="og:description" content="Busca, escucha y guarda sonidos de Freesound para tu juego.">
+<meta property="og:type" content="website">
 <title>Faro Sonoro · Sonidos para tu juego</title>
 
 <style>
@@ -329,7 +333,7 @@ main {
 .bandeja-cuerpo { position: absolute; left: 0; right: 0; top: var(--labio); bottom: calc(var(--nav) + var(--seguro-b)); display: flex; flex-direction: column; opacity: 0; transition: opacity .2s linear; }
 .bandeja.abierta .bandeja-cuerpo, .bandeja.arrastrando .bandeja-cuerpo { opacity: 1; }
 .bandeja-rollo { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 16px; }
-.bandeja-acciones { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linea); }
+.bandeja-acciones { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linea); }
 .bandeja-acciones .btn { min-height: 56px; }
 .bandeja-acciones .lleno { font-size: 1.0625rem; }
 .credito { display: flex; gap: 12px; margin-bottom: 12px; padding: 12px; border-radius: var(--radio-16); border: 1px solid rgba(255, 184, 77, .4); background: rgba(255, 184, 77, .09); font-size: var(--t-14); }
@@ -375,7 +379,7 @@ pre { margin: 0; padding: 0 16px 16px; white-space: pre-wrap; overflow-wrap: any
 .hoja-cab > div { flex: 1; min-width: 0; }
 .hoja .titulo { font-size: var(--t-20); line-height: 1.25; font-weight: 750; overflow-wrap: anywhere; }
 .hoja .cerrar { align-self: flex-start; flex: 0 0 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(160, 182, 255, .14); }
-.hoja .onda { height: 112px; margin-top: 20px; border-radius: var(--radio-16); }
+.hoja .onda { height: 112px; margin-top: 20px; border-radius: var(--radio-16); pointer-events: auto; touch-action: pan-y; cursor: pointer; }
 .hoja .onda .dormida { opacity: .55; transition: none; }
 .ficha-datos { margin-top: 16px; }
 .ficha-datos > div { display: grid; grid-template-columns: 96px 1fr; align-items: center; min-height: 48px; border-top: 1px solid var(--linea); }
@@ -383,6 +387,8 @@ pre { margin: 0; padding: 0 16px 16px; white-space: pre-wrap; overflow-wrap: any
 .ficha-datos dd { overflow-wrap: anywhere; padding: 8px 0; }
 .ficha-datos a { display: inline-block; padding: 8px 0; }
 .hoja-acciones { display: grid; gap: 8px; margin-top: 12px; }
+.hoja-controles { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+.hoja-controles .btn[aria-pressed="true"] { color: var(--cc0); border-color: rgba(110, 231, 176, .55); background: rgba(110, 231, 176, .12); }
 .hoja-acciones .quitar { background: rgba(110, 231, 176, .12); border-color: rgba(110, 231, 176, .5); color: var(--cc0); box-shadow: none; }
 
 /* View Transitions: anulamos la animación de ancho/alto del navegador;
@@ -431,6 +437,11 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Sin desenfoque de fondo: en teléfonos gama baja el blur constante
+   calienta la GPU; con esta preferencia del sistema se usa un fondo sólido. */
+@media (prefers-reduced-transparency: reduce) {
+  .cristal { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 20, 51, .94); }
 }
 </style>
 </head>
@@ -490,6 +501,7 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
 </header>
 
 <main id="principal">
+  <noscript><div class="banda" role="alert"><svg class="ico"><use href="#i-alerta"/></svg>Activa JavaScript para buscar y escuchar sonidos.</div></noscript>
   <div id="sin-conexion" class="banda" role="alert" hidden><svg class="ico"><use href="#i-sinred"/></svg>Sin conexión. Tu carrito sigue aquí; buscar y escuchar necesitan internet.</div>
   <div id="sin-almacen" class="banda" role="alert" hidden><svg class="ico"><use href="#i-alerta"/></svg>Este navegador no deja guardar datos: la clave y el carrito se perderán al cerrar.</div>
 
@@ -617,6 +629,7 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
     <div class="bandeja-acciones">
       <button type="button" id="copiar" class="btn lleno toca"><svg class="ico"><use href="#i-copiar"/></svg><span>Copiar lista</span></button>
       <button type="button" id="copiar-json" class="btn toca" aria-label="Copiar como JSON"><svg class="ico"><use href="#i-llaves"/></svg><span>JSON</span></button>
+      <button type="button" id="descargar-txt" class="btn toca" aria-label="Descargar créditos en TXT"><svg class="ico"><use href="#i-bandeja"/></svg><span>TXT</span></button>
     </div>
   </div>
 </section>
@@ -644,6 +657,10 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
   <div class="onda"><img class="dormida" alt="" decoding="sync"><div class="sonada"><img alt="" decoding="sync"></div></div>
   <div class="tarjeta-pie"><span class="licencia"></span><span class="tiempo"></span></div>
   <p class="aviso-audio"></p>
+  <div class="hoja-controles">
+    <button type="button" id="hoja-repetir" class="btn toca" aria-pressed="false"><svg class="ico"><use href="#i-repetir"/></svg><span>Repetir</span></button>
+    <button type="button" id="hoja-velocidad" class="btn toca" aria-label="Velocidad de reproducción">1×</button>
+  </div>
   <dl class="ficha-datos">
     <div><dt>Autor</dt><dd id="hoja-autor"></dd></div>
     <div><dt>Duración</dt><dd id="hoja-duracion"></dd></div>
@@ -652,6 +669,7 @@ dialog textarea { width: 100%; height: 38vh; padding: 12px; border-radius: var(-
   </dl>
   <div class="hoja-acciones">
     <button type="button" id="hoja-carrito" class="btn lleno ancho toca"><svg class="ico"><use href="#i-mas"/></svg><span></span></button>
+    <a id="hoja-descargar" class="btn ancho toca" href="https://freesound.org/" target="_blank" rel="noopener"><svg class="ico"><use href="#i-bandeja"/></svg><span>Descargar preview MP3</span></a>
     <a id="hoja-enlace" class="btn ancho toca" href="https://freesound.org/" target="_blank" rel="noopener">Ver en Freesound<svg class="ico chico"><use href="#i-fuera"/></svg></a>
   </div>
 </section>
@@ -708,6 +726,10 @@ const CLAVE_CARRITO = 'faroSonoro.carrito';
 const CLAVE_HISTORIAL = 'faroSonoro.historial';
 const CLAVE_CC0 = 'faroSonoro.soloCC0';
 const MAX_HISTORIAL = 8;
+// Caché de búsquedas solo en memoria (esta sesión): repetir una búsqueda
+// o volver a ella con otro filtro no gasta cuota de la API (60/min).
+const CACHE_BUSQUEDAS = new Map();
+const MAX_CACHE = 15;
 
 const INDICE = [
   ['Golpes', ['impacto metálico', 'golpe de madera', 'trueno']],
@@ -869,6 +891,20 @@ function formatoTiempo(segundos) {
 function normalizarTexto(texto) {
   return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 }
+
+// Traduce por partes, de la frase más larga a la más corta: así
+// «lluvia suave en la ciudad» se vuelve «light rain en la city»
+// en vez de no traducir nada por no ser una coincidencia exacta.
+const CLAVES_TRADUCCION = Object.keys(TRADUCCIONES).sort((a, b) => b.length - a.length);
+function traducirConsulta(normalizado) {
+  let resultado = ' ' + normalizado + ' ';
+  for (const clave of CLAVES_TRADUCCION) {
+    if (!resultado.includes(' ' + clave + ' ')) continue;
+    const segura = clave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    resultado = resultado.replace(new RegExp(' ' + segura + ' ', 'g'), ' ' + TRADUCCIONES[clave] + ' ');
+  }
+  return resultado.trim().replace(/\s+/g, ' ');
+}
 const cuantosSonidos = (n) => n + (n === 1 ? ' sonido' : ' sonidos');
 const aHttps = (url) => (typeof url === 'string' ? url.replace(/^http:\/\//, 'https://') : '');
 
@@ -963,7 +999,7 @@ async function pedirAFreesound({ consulta, pagina = 1, duracionMax = 0, soloCC0 
   if (filtros.length) parametros.set('filter', filtros.join(' '));
 
   let agotado = false;
-  const reloj = setTimeout(() => { agotado = true; controlador.abort(); }, 20000);
+  const reloj = setTimeout(() => { agotado = true; controlador.abort(); }, 12000);
   try {
     let respuesta;
     for (let i = 0; i < ENDPOINTS.length; i++) {
@@ -998,7 +1034,7 @@ async function pedirAFreesound({ consulta, pagina = 1, duracionMax = 0, soloCC0 
    ========================================================= */
 const audio = new Audio();
 audio.preload = 'none';
-const repro = { id: null, pintado: null, estado: 'parado', error: '', intento: 0, reloj: null, cuadro: 0 };
+const repro = { id: null, pintado: null, estado: 'parado', error: '', intento: 0, reloj: null, cuadro: 0, desde: null };
 
 const nodosDe = (id) => (id === null ? [] : document.querySelectorAll('.sonido[data-id="' + id + '"]'));
 
@@ -1011,11 +1047,20 @@ function cambiarEstadoAudio(nuevo, mensaje = '') {
       repro.intento++;
       audio.pause();
       cambiarEstadoAudio('error', 'La preview tarda demasiado. Toca para reintentar.');
-    }, 20000);
+    }, 12000);
   }
   if (repro.pintado !== repro.id) nodosDe(repro.pintado).forEach(pintarAudio);
   repro.pintado = repro.id;
   nodosDe(repro.id).forEach(pintarAudio);
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.playbackState = nuevo === 'sonando' ? 'playing' : (nuevo === 'pausado' ? 'paused' : 'none');
+      if (nuevo === 'sonando') {
+        const s = sonidoPorId(repro.id);
+        if (s) navigator.mediaSession.metadata = new MediaMetadata({ title: nombreDe(s), artist: limpiarCampo(s.username), album: 'Faro Sonoro' });
+      }
+    } catch (e) { /* Media Session opcional */ }
+  }
   $('fondo').dataset.sonando = nuevo === 'sonando' ? 'si' : 'no';
   if (nuevo === 'error') $('anuncio').textContent = mensaje;
   if (nuevo === 'sonando' && !repro.cuadro) repro.cuadro = requestAnimationFrame(seguirProgreso);
@@ -1024,6 +1069,7 @@ function cambiarEstadoAudio(nuevo, mensaje = '') {
 function detenerAudio() {
   if (repro.id === null) return;
   repro.intento++;
+  repro.desde = null;
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
@@ -1043,7 +1089,8 @@ function lanzarAudio() {
 }
 
 // Un toque: detiene el anterior y reproduce este al instante.
-function alternarAudio(sonido) {
+// Con fracción (0–1) arranca desde ese punto de la onda.
+function alternarAudio(sonido, fraccion = null) {
   if (repro.id === sonido.id) {
     if (repro.estado === 'sonando' || repro.estado === 'cargando') {
       repro.intento++;
@@ -1051,17 +1098,40 @@ function alternarAudio(sonido) {
       cambiarEstadoAudio('pausado');
       return;
     }
-    if (repro.estado === 'pausado') { lanzarAudio(); return; }
+    if (repro.estado === 'pausado') {
+      if (fraccion !== null) {
+        const total = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (sonido.duration || 0);
+        repro.desde = total ? fraccion * total : null;
+      }
+      lanzarAudio();
+      return;
+    }
   }
   detenerAudio();
   repro.id = sonido.id;
-  if (!sonido.preview) { cambiarEstadoAudio('error', 'Este sonido no tiene preview.'); return; }
+  repro.desde = fraccion !== null && sonido.duration ? fraccion * sonido.duration : null;
+  if (!sonido.preview) { repro.desde = null; cambiarEstadoAudio('error', 'Este sonido no tiene preview.'); return; }
   audio.src = sonido.preview;
   lanzarAudio();
 }
+function sonidoPorId(id) {
+  if (id === null) return null;
+  if (hoja.sonido && hoja.sonido.id === id) return hoja.sonido;
+  return estado.carrito.get(id) || estado.resultados.find((s) => s.id === id) || null;
+}
+// Aterriza en la posición pedida en la onda apenas hay metadatos o empieza a sonar.
+function aplicarBusquedaPendiente() {
+  if (repro.desde === null || repro.id === null) return;
+  const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+  if (!total) return;
+  try { audio.currentTime = Math.min(repro.desde, Math.max(0, total - 0.05)); } catch (e) { /* aún cargando */ }
+  repro.desde = null;
+}
 
+audio.addEventListener('loadedmetadata', aplicarBusquedaPendiente);
 audio.addEventListener('playing', () => {
   if (repro.id === null) return;
+  aplicarBusquedaPendiente();
   cambiarEstadoAudio('sonando');
   // La onda despierta con un pequeño impulso al empezar
   if (audio.currentTime < 0.3) nodosDe(repro.id).forEach((n) =>
@@ -1081,6 +1151,14 @@ audio.addEventListener('error', () => {
       : 'Sin conexión: no se puede cargar la preview.');
   }
 });
+
+// Controles en la pantalla de bloqueo / auriculares (Android y otros).
+if ('mediaSession' in navigator) {
+  const fijarAccion = (nombre, hacer) => { try { navigator.mediaSession.setActionHandler(nombre, hacer); } catch (e) { /* no soportada */ } };
+  fijarAccion('play', () => { if (repro.id !== null && (repro.estado === 'pausado' || repro.estado === 'parado')) lanzarAudio(); });
+  fijarAccion('pause', () => { if (repro.id !== null && repro.estado === 'sonando') { repro.intento++; audio.pause(); cambiarEstadoAudio('pausado'); } });
+  fijarAccion('stop', () => detenerAudio());
+}
 
 // Solo hay fotogramas mientras algo suena.
 function seguirProgreso() {
@@ -1325,14 +1403,14 @@ function nuevaBusqueda(texto, literal = false, conHistorial = true) {
   if (conHistorial) anadirHistorial(texto);
 
   const clave = normalizarTexto(texto);
-  const traduccion = !literal && Object.hasOwn(TRADUCCIONES, clave) ? TRADUCCIONES[clave] : '';
+  const traduccion = literal ? '' : traducirConsulta(clave);
   const mismaPalabra = Boolean(estado.busqueda) && estado.busqueda.texto === texto;
 
   detenerAudio();
   estado.busqueda = {
     texto, literal,
     consulta: traduccion || texto,
-    traducida: Boolean(traduccion) && traduccion !== texto,
+    traducida: Boolean(traduccion) && traduccion !== clave,
     duracionMax: estado.duracionMax,
     soloCC0: estado.soloCC0,
     pagina: 0, total: 0
@@ -1369,14 +1447,20 @@ async function cargarPagina() {
   }
 
   try {
-    const datos = await pedirAFreesound({
-      consulta: busqueda.consulta,
-      duracionMax: busqueda.duracionMax,
-      soloCC0: busqueda.soloCC0,
-      pagina,
-      clave: estado.clave,
-      controlador
-    });
+    const claveCache = [busqueda.consulta, busqueda.duracionMax, busqueda.soloCC0 ? 1 : 0, pagina, estado.clave].join('|');
+    let datos = CACHE_BUSQUEDAS.get(claveCache);
+    if (!datos) {
+      datos = await pedirAFreesound({
+        consulta: busqueda.consulta,
+        duracionMax: busqueda.duracionMax,
+        soloCC0: busqueda.soloCC0,
+        pagina,
+        clave: estado.clave,
+        controlador
+      });
+      CACHE_BUSQUEDAS.set(claveCache, datos);
+      if (CACHE_BUSQUEDAS.size > MAX_CACHE) CACHE_BUSQUEDAS.delete(CACHE_BUSQUEDAS.keys().next().value);
+    }
     if (!vigente()) return;
     soltarEspera();
     if (pagina === 1) estado.resultados = [];
@@ -1528,14 +1612,14 @@ function pintarCarrito() {
   $('labio-titulo').textContent = n ? cuantosSonidos(n) : 'Carrito vacío';
   $('labio-sub').textContent = n ? formatoDuracion(total) + ' en total' : 'Aquí caen los sonidos que añades';
   $('bandeja').classList.toggle('con-sonidos', n > 0);
-  for (const id of ['copiar', 'copiar-json']) $(id).disabled = !n;
+  for (const id of ['copiar', 'copiar-json', 'descargar-txt']) $(id).disabled = !n;
   for (const id of ['vaciar', 'detalle-texto']) $(id).hidden = !n;
   $('vista-previa').textContent = textoDelCarrito();
   pintarAvisosLicencia(sonidos);
   reconciliar($('lista-carrito'), nodosCarrito, sonidos, 'carrito', estado.bandejaAbierta);
   if (n) $('estado-carrito').replaceChildren();
   else if (!$('estado-carrito').firstChild)
-    mostrarEstado($('estado-carrito'), 'bandeja', 'La bandeja está lista', 'Toca + en un sonido y caerá aquí.');
+    mostrarEstado($('estado-carrito'), 'bandeja', 'El carrito está listo', 'Toca + en un sonido y caerá aquí.');
   nodosResultados.forEach(pintarBotonCarrito);
   if (hoja.abierta) pintarBotonHoja();
 }
@@ -1649,6 +1733,51 @@ function jsonDelCarrito() {
   })), null, 2);
 }
 
+// Descarga un Blob con nombre de archivo seguro para el teléfono.
+function bajarBlob(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const a = crear('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function nombreArchivoMp3(sonido) {
+  const base = normalizarTexto(nombreDe(sonido)).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return (base || 'sonido-' + sonido.id) + '.mp3';
+}
+// Descarga la preview en MP3; si el CDN no permite fetch (CORS),
+// se abre en otra pestaña y queda a un toque largo de guardar.
+async function descargarPreview(sonido, enlace) {
+  if (!sonido || !sonido.preview || enlace.dataset.cargando === '1') return;
+  const rotulo = enlace.querySelector('span');
+  const original = rotulo ? rotulo.textContent : '';
+  enlace.dataset.cargando = '1';
+  if (rotulo) rotulo.textContent = 'Preparando…';
+  try {
+    const respuesta = await fetch(sonido.preview);
+    if (!respuesta.ok) throw new Error('sin preview');
+    bajarBlob(await respuesta.blob(), nombreArchivoMp3(sonido));
+    aviso('MP3 descargado');
+  } catch (e) {
+    window.open(sonido.preview, '_blank', 'noopener');
+    aviso('MP3 abierto en otra pestaña');
+  } finally {
+    delete enlace.dataset.cargando;
+    if (rotulo) rotulo.textContent = original;
+  }
+}
+function descargarCreditos() {
+  if (!estado.carrito.size) return;
+  const contenido = 'Faro Sonoro · créditos de los sonidos del carrito\n'
+    + 'Formato: nombre | preview | licencia | autor\n\n'
+    + textoDelCarrito() + '\n';
+  bajarBlob(new Blob([contenido], { type: 'text/plain;charset=utf-8' }), 'faro-sonoro-creditos.txt');
+  aviso('Créditos descargados');
+}
+
 // Método alternativo para navegadores sin la API del portapapeles
 function copiarClasico(texto) {
   const area = crear('textarea');
@@ -1688,6 +1817,7 @@ async function copiar(boton, texto, nombreIcono, rotulo) {
 }
 $('copiar').addEventListener('click', () => copiar($('copiar'), textoDelCarrito(), 'copiar', 'Lista copiada'));
 $('copiar-json').addEventListener('click', () => copiar($('copiar-json'), jsonDelCarrito(), 'llaves', 'JSON copiado'));
+$('descargar-txt').addEventListener('click', descargarCreditos);
 $('seleccionar-todo').addEventListener('click', seleccionarTexto);
 $('cerrar-cuadro').addEventListener('click', () => $('cuadro-copia').close());
 
@@ -1950,6 +2080,9 @@ function prepararHoja(s) {
     lic.tipo === 'by' ? 'Obligatorio: nombra a ' + limpiarCampo(s.username) :
     'Revisa la licencia antes de usarlo';
   $('hoja-enlace').href = 'https://freesound.org/people/' + encodeURIComponent(s.username) + '/sounds/' + s.id + '/';
+  const descargar = $('hoja-descargar');
+  descargar.hidden = !s.preview;
+  descargar.href = s.preview || 'https://freesound.org/';
   pintarAudio(n);
   pintarBotonHoja();
 }
@@ -2001,6 +2134,58 @@ function cerrarHoja({ porAtras = false, conMorfo = true } = {}) {
 }
 $('cerrar-hoja').addEventListener('click', () => cerrarHoja());
 $('velo-hoja').addEventListener('click', () => cerrarHoja());
+// Tocar o arrastrar en la onda del detalle salta a esa posición.
+function buscarEnOnda(evento) {
+  const s = hoja.sonido;
+  if (!s) return;
+  const r = $('hoja').querySelector('.onda').getBoundingClientRect();
+  if (!r.width) return;
+  const fraccion = Math.min(1, Math.max(0, (evento.clientX - r.left) / r.width));
+  if (repro.id === s.id && repro.estado !== 'error') {
+    const total = (Number.isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (s.duration || 0);
+    if (total) {
+      if (repro.estado === 'cargando') repro.desde = fraccion * total;
+      try { audio.currentTime = fraccion * total; } catch (e) { /* aún cargando: lo aplica loadedmetadata */ }
+      pintarProgreso($('hoja'));
+    }
+    return;
+  }
+  alternarAudio(s, fraccion);
+}
+const ondaHoja = $('hoja').querySelector('.onda');
+let buscandoEnOnda = false;
+ondaHoja.addEventListener('pointerdown', (evento) => {
+  if (evento.button) return;
+  buscandoEnOnda = true;
+  try { ondaHoja.setPointerCapture(evento.pointerId); } catch (e) { /* opcional */ }
+  buscarEnOnda(evento);
+});
+ondaHoja.addEventListener('pointermove', (evento) => { if (buscandoEnOnda) buscarEnOnda(evento); });
+ondaHoja.addEventListener('pointerup', () => { buscandoEnOnda = false; });
+ondaHoja.addEventListener('pointercancel', () => { buscandoEnOnda = false; });
+
+// Repetir en bucle y velocidad, para probar el sonido en tu juego.
+$('hoja-repetir').addEventListener('click', () => {
+  audio.loop = !audio.loop;
+  $('hoja-repetir').setAttribute('aria-pressed', String(audio.loop));
+  vibrar(8);
+});
+const VELOCIDADES = [1, 1.5, 0.5, 2];
+let indiceVelocidad = 0;
+$('hoja-velocidad').addEventListener('click', () => {
+  indiceVelocidad = (indiceVelocidad + 1) % VELOCIDADES.length;
+  const v = VELOCIDADES[indiceVelocidad];
+  audio.playbackRate = v;
+  $('hoja-velocidad').textContent = String(v).replace('.', ',') + '×';
+  vibrar(8);
+});
+$('hoja-descargar').addEventListener('click', (evento) => {
+  const s = hoja.sonido;
+  if (!s || !s.preview) return;
+  evento.preventDefault();
+  descargarPreview(s, $('hoja-descargar'));
+});
+
 $('hoja-carrito').addEventListener('click', () => {
   const s = hoja.sonido;
   if (!s) return;
